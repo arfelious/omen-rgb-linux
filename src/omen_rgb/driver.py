@@ -342,7 +342,9 @@ class OmenKeyboard:
         if os.path.exists(b_file):
             try:
                 with open(b_file, "r") as f:
-                    self.zone_brightness["backlight"] = int(f.read().strip())
+                    b_val = int(f.read().strip())
+                if b_val > 0:
+                    self.zone_brightness["backlight"] = b_val
             except Exception:
                 pass
 
@@ -408,12 +410,16 @@ class OmenKeyboard:
             self.zone_colors[zone_name] = (r, g, b)
             if brightness is not None:
                 self.zone_brightness[zone_name] = max(0, min(255, int(round(brightness * 2.55))))
+            elif (r, g, b) != (0, 0, 0) and self.zone_brightness.get(zone_name, 0) == 0:
+                self.zone_brightness[zone_name] = 255
             return
 
         if self.is_single_zone:
             self.zone_colors["backlight"] = (r, g, b)
             if brightness is not None:
                 self.zone_brightness["backlight"] = max(0, min(255, int(round(brightness * 2.55))))
+            elif (r, g, b) != (0, 0, 0) and self.zone_brightness.get("backlight", 0) == 0:
+                self.zone_brightness["backlight"] = 255
             return
 
         if self.is_per_key:
@@ -571,10 +577,14 @@ class OmenKeyboard:
         if self.is_4zone:
             zone = self.key_to_zone.get(key_name, "center")
             self.zone_colors[zone] = (r, g, b)
+            if (r, g, b) != (0, 0, 0) and self.zone_brightness.get(zone, 0) == 0:
+                self.zone_brightness[zone] = 255
             return True
 
         if self.is_single_zone:
             self.zone_colors["backlight"] = (r, g, b)
+            if (r, g, b) != (0, 0, 0) and self.zone_brightness.get("backlight", 0) == 0:
+                self.zone_brightness["backlight"] = 255
             return True
 
         if self.is_per_key:
@@ -608,10 +618,14 @@ class OmenKeyboard:
         if self.is_4zone:
             for zn in self.zone_names:
                 self.zone_colors[zn] = (r, g, b)
+                if (r, g, b) != (0, 0, 0) and self.zone_brightness.get(zn, 0) == 0:
+                    self.zone_brightness[zn] = 255
             return
 
         if self.is_single_zone:
             self.zone_colors["backlight"] = (r, g, b)
+            if (r, g, b) != (0, 0, 0) and self.zone_brightness.get("backlight", 0) == 0:
+                self.zone_brightness["backlight"] = 255
             return
 
         if self.is_per_key:
